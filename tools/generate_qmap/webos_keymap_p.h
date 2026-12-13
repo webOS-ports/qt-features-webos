@@ -38,6 +38,14 @@ const QEvdevKeyboardMap::Mapping webos_keymap[] = {
     // leaves what the key does to the layer that knows the keyboard.
     { 585, 0xffff, Qt::Key_Launch0,  0x00, 0x00, 0x0000 }, // KEY_EMOJI_PICKER
 
+    // The Sym key of the Unihertz Titan Pocket and Titan Slim, which has no
+    // layer behind it and reports KEY_COMPOSE. The same key as the one above
+    // on another phone, so the same Qt key. Not Key_Multi_key, which is what
+    // the keycode is called: Qt's evdev keyboard keeps that one to itself, to
+    // start a compose sequence, and the key then never leaves the compositor
+    // (measured on a Titan Pocket, 12 Dec 2026).
+    { 127, 0xffff, Qt::Key_Launch0,  0x00, 0x00, 0x0000 }, // KEY_COMPOSE
+
     // Camera and programmable keys. As above, each keycode gets its own Qt
     // key and what the key does is the shell's per-device decision: on one
     // phone KEY_CAMERA is a shutter key, on another a privacy switch.

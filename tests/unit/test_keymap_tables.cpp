@@ -73,6 +73,7 @@ TEST(KeymapTables, WebOSEntriesAreTheOnesIntended)
         { KEY_SEND, Qt::Key_Call },
         { KEY_APPSELECT, Qt::Key_Menu },
         { KEY_EMOJI_PICKER, Qt::Key_Launch0 },
+        { KEY_COMPOSE, Qt::Key_Launch0 }, // the Titan Pocket's Sym
         { KEY_MACRO, Qt::Key_Launch2 },
         { KEY_PROG1, Qt::Key_Launch1 },
         { KEY_CAMERA, Qt::Key_Camera },
@@ -106,8 +107,9 @@ TEST(KeymapTables, WebOSEntriesAreNotShadowedByTheDefaultTable)
 TEST(KeymapTables, WebOSQtKeysAreDistinctFromTheDefaultTables)
 {
     // Each keycode gets a Qt key nothing else produces, so the shell can
-    // tell them apart. KEY_PROG1 and MediaTek's 250 are the one pair that
-    // shares, on purpose: the same key on different phones.
+    // tell them apart. Two pairs share, on purpose, each the same key on
+    // different phones: KEY_PROG1 and MediaTek's 250, the programmable key,
+    // and KEY_EMOJI_PICKER and KEY_COMPOSE, a Sym with no layer behind it.
     std::set<quint32> defaultCodes;
     for (const Mapping &m : defaultKeymap())
         defaultCodes.insert(m.qtcode);
@@ -124,7 +126,10 @@ TEST(KeymapTables, WebOSQtKeysAreDistinctFromTheDefaultTables)
         std::set<quint16> codes;
         for (auto r = byCode.equal_range(it->first); r.first != r.second; ++r.first)
             codes.insert(r.first->second);
-        EXPECT_EQ(codes, (std::set<quint16>{ KEY_PROG1, 250 }))
+        const std::set<quint16> allowed = it->first == Qt::Key_Launch0
+            ? std::set<quint16>{ KEY_COMPOSE, KEY_EMOJI_PICKER }
+            : std::set<quint16>{ KEY_PROG1, 250 };
+        EXPECT_EQ(codes, allowed)
             << "Qt key 0x" << std::hex << it->first << " shared";
     }
 }

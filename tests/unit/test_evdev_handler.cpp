@@ -132,6 +132,7 @@ TEST_F(EvdevHandler, WebOSKeysReachTheShellAsTheirQtKeys)
         { KEY_EMOJI_PICKER, Qt::Key_Launch0 }, { KEY_MACRO, Qt::Key_Launch2 },
         { KEY_PROG1, Qt::Key_Launch1 },      { KEY_CAMERA, Qt::Key_Camera },
         { KEY_CAMERA_FOCUS, Qt::Key_CameraFocus }, { 250, Qt::Key_Launch1 },
+        { KEY_COMPOSE, Qt::Key_Launch0 },
     };
     for (const auto &[keycode, qtkey] : keys) {
         const std::vector<Seen> s = tap(keycode);
