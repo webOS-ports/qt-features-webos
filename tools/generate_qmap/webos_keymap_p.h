@@ -60,7 +60,20 @@ const QEvdevKeyboardMap::Mapping webos_keymap[] = {
     // as the Unihertz Titan as 250, a code with no name in Linux, from the
     // vendor's device tree. It is the same key KEY_PROG1 is on other phones,
     // so it gets the same Qt key.
-    { 250, 0xffff, Qt::Key_Launch1,     0x00, 0x00, 0x0000 }  // MediaTek programmable key
+    { 250, 0xffff, Qt::Key_Launch1,     0x00, 0x00, 0x0000 }, // MediaTek programmable key
+
+    // The star and pound of a telephone keypad, a candybar phone's only keys
+    // besides the digits: the on-screen keyboard's T9 uses them to cycle
+    // words and switch modes, and without these entries Qt drops them. They
+    // are the characters' own Qt keys, as the digits above them are; what
+    // they type is left to the keyboard, so a key that only shares the code
+    // types nothing. MediaTek's keypad driver reports star as 227, which
+    // Linux calls KEY_SWITCHVIDEOMODE (the mindphone's mtk-kpd: 227 and
+    // KEY_NUMERIC_POUND), so a laptop's display-switch key becomes a star
+    // that types nothing.
+    { 522, 0xffff, Qt::Key_Asterisk,    0x00, 0x00, 0x0000 }, // KEY_NUMERIC_STAR
+    { 523, 0xffff, Qt::Key_NumberSign,  0x00, 0x00, 0x0000 }, // KEY_NUMERIC_POUND
+    { 227, 0xffff, Qt::Key_Asterisk,    0x00, 0x00, 0x0000 }  // MediaTek keypad star
 };
 
 #endif // WEBOS_KEYMAP_P_H

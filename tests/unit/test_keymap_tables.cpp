@@ -79,6 +79,9 @@ TEST(KeymapTables, WebOSEntriesAreTheOnesIntended)
         { KEY_CAMERA, Qt::Key_Camera },
         { KEY_CAMERA_FOCUS, Qt::Key_CameraFocus },
         { 250, Qt::Key_Launch1 }, // MediaTek's programmable key, no Linux name
+        { KEY_NUMERIC_STAR, Qt::Key_Asterisk },
+        { KEY_NUMERIC_POUND, Qt::Key_NumberSign },
+        { KEY_SWITCHVIDEOMODE, Qt::Key_Asterisk }, // MediaTek's keypad star
     };
     std::map<quint16, quint32> actual;
     for (const Mapping &m : webosKeymap()) {
@@ -107,15 +110,21 @@ TEST(KeymapTables, WebOSEntriesAreNotShadowedByTheDefaultTable)
 TEST(KeymapTables, WebOSQtKeysAreDistinctFromTheDefaultTables)
 {
     // Each keycode gets a Qt key nothing else produces, so the shell can
-    // tell them apart. Two pairs share, on purpose, each the same key on
+    // tell them apart. Three pairs share, on purpose, each the same key on
     // different phones: KEY_PROG1 and MediaTek's 250, the programmable key,
-    // and KEY_EMOJI_PICKER and KEY_COMPOSE, a Sym with no layer behind it.
+    // KEY_EMOJI_PICKER and KEY_COMPOSE, a Sym with no layer behind it, and
+    // KEY_NUMERIC_STAR and MediaTek's 227, a keypad's star. A telephone
+    // keypad's star and pound are the characters themselves, so those two
+    // are the only ones Qt's default table produces too (Shift+8, Shift+3,
+    // the numeric keypad's star).
+    const std::set<quint32> characters = { Qt::Key_Asterisk, Qt::Key_NumberSign };
     std::set<quint32> defaultCodes;
     for (const Mapping &m : defaultKeymap())
         defaultCodes.insert(m.qtcode);
     std::multimap<quint32, quint16> byCode;
     for (const Mapping &m : webosKeymap()) {
-        EXPECT_EQ(defaultCodes.count(m.qtcode), 0u)
+        if (!characters.count(m.qtcode))
+            EXPECT_EQ(defaultCodes.count(m.qtcode), 0u)
             << "keycode " << m.keycode << ": Qt key 0x" << std::hex << m.qtcode
             << " is also in the default table";
         byCode.emplace(m.qtcode, m.keycode);
@@ -128,6 +137,8 @@ TEST(KeymapTables, WebOSQtKeysAreDistinctFromTheDefaultTables)
             codes.insert(r.first->second);
         const std::set<quint16> allowed = it->first == Qt::Key_Launch0
             ? std::set<quint16>{ KEY_COMPOSE, KEY_EMOJI_PICKER }
+            : it->first == Qt::Key_Asterisk
+            ? std::set<quint16>{ KEY_NUMERIC_STAR, KEY_SWITCHVIDEOMODE }
             : std::set<quint16>{ KEY_PROG1, 250 };
         EXPECT_EQ(codes, allowed)
             << "Qt key 0x" << std::hex << it->first << " shared";
