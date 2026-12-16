@@ -133,6 +133,8 @@ TEST_F(EvdevHandler, WebOSKeysReachTheShellAsTheirQtKeys)
         { KEY_PROG1, Qt::Key_Launch1 },      { KEY_CAMERA, Qt::Key_Camera },
         { KEY_CAMERA_FOCUS, Qt::Key_CameraFocus }, { 250, Qt::Key_Launch1 },
         { KEY_COMPOSE, Qt::Key_Launch0 },
+        { KEY_NUMERIC_STAR, Qt::Key_Asterisk }, { KEY_NUMERIC_POUND, Qt::Key_NumberSign },
+        { KEY_SWITCHVIDEOMODE, Qt::Key_Asterisk },
     };
     for (const auto &[keycode, qtkey] : keys) {
         const std::vector<Seen> s = tap(keycode);
@@ -149,7 +151,8 @@ TEST_F(EvdevHandler, WithoutTheKeymapThoseKeysAreDropped)
     // What a phone gets when the qmap is missing or refused: Qt's built-in
     // table, which has none of them. This is why a bad qmap must fail the
     // build rather than be installed.
-    for (quint16 keycode : { quint16(KEY_BACK), quint16(KEY_HOMEPAGE), quint16(KEY_SEND), quint16(KEY_CAMERA), quint16(250) })
+    for (quint16 keycode : { quint16(KEY_BACK), quint16(KEY_HOMEPAGE), quint16(KEY_SEND), quint16(KEY_CAMERA), quint16(250),
+                             quint16(KEY_SWITCHVIDEOMODE), quint16(KEY_NUMERIC_POUND) })
         EXPECT_TRUE(tap(keycode).empty()) << keycode;
 }
 
